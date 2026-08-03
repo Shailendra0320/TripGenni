@@ -98,17 +98,27 @@ public class EmailService {
         return message;
     }
 
-    // Prepare email content using template
+    // Prepare email content using template or plain body
     private String prepareEmailContent(EmailRequestDTO request) {
+        if (request.getBody() != null && !request.getBody().isBlank()) {
+            String safeBody = request.getBody()
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("\n", "<br/>");
+            return "<html><body><p>" + safeBody + "</p></body></html>";
+        }
+
+        EmailType emailType = request.getEmailType() != null ? request.getEmailType() : EmailType.REMINDER;
         String templateName = request.getTemplateName() != null
                 ? request.getTemplateName()
-                : templateService.getTemplatePath(request.getEmailType());
+                : templateService.getTemplatePath(emailType);
 
         Map<String, Object> variables = request.getTemplateData() != null
                 ? new HashMap<>(request.getTemplateData())
                 : new HashMap<>();
 
-        variables = templateService.enrichTemplateData(variables, request.getEmailType());
+        variables = templateService.enrichTemplateData(variables, emailType);
 
         return templateService.processTemplate(templateName, variables);
     }
@@ -120,7 +130,7 @@ public class EmailService {
                 .recipientEmail(request.getTo())
                 .senderEmail(fromEmail)
                 .subject(request.getSubject())
-                .emailType(request.getEmailType())
+                .emailType(request.getEmailType() != null ? request.getEmailType() : EmailType.REMINDER)
                 .status(NotificationStatus.PENDING)
                 .templateName(request.getTemplateName())
                 .templateData(request.getTemplateData())

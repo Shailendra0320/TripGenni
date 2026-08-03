@@ -11,6 +11,11 @@ import java.util.Map;
 public class AIResponse {
     private String tripSummary;
     private List<Map<String, Object>> dailyItinerary;
-    private double estimatedBudget;
+    private Double estimatedBudget;
+    private Double totalBudget;
+    private Map<String, Object> budgetBreakdown;
     private List<String> tips;
+    private String bestTimeToVisit;
+    private List<String> localCuisine;
+    private List<String> packingList;
 }

@@ -4,12 +4,10 @@ import com.major.notification_service.model.enums.EmailType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.cfg.context.GroupConversionTargetContext;
 
 import java.util.List;
 import java.util.Map;
@@ -41,9 +39,13 @@ public class EmailRequestDTO {
     private String subject;
 
     // Type of email
-    @Schema(description = "Type of email", example = "WELCOME", required = true)
-    @NotNull(message = "Email type is required")
-    private EmailType emailType;
+    @Schema(description = "Type of email", example = "WELCOME")
+    @Builder.Default
+    private EmailType emailType = EmailType.REMINDER;
+
+    // Plain text / HTML body (used when no template is available)
+    @Schema(description = "Plain email body content")
+    private String body;
 
     // Template name to use
     @Schema(description = "Template name to use", example = "welcome-email")

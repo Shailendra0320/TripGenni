@@ -29,7 +29,7 @@ RUN mkdir -p /app/logs && \
 USER spring:spring
 
 # Expose application port
-EXPOSE 8085
+EXPOSE 8084
 
 # Set environment variables
 ENV SPRING_PROFILES_ACTIVE=default
@@ -37,7 +37,7 @@ ENV JAVA_OPTS="-Xmx512m -Xms256m"
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \
-  CMD curl -f http://localhost:8085/api/notification/actuator/health || exit 1
+  CMD curl -f http://localhost:8084/actuator/health || exit 1
 
 # Run the application
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

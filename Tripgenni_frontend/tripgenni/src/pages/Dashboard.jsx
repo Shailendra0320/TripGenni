@@ -45,7 +45,7 @@ const Dashboard = () => {
     const testAIConnection = async () => {
         try {
             const health = await aiService.checkHealth();
-            if (health === 'AI Service is unavailable') {
+            if (!health?.ok) {
                 toast.error('❌ AI Service is not running! Start on port 8089');
             } else {
                 toast.success('✅ AI Service is running!');

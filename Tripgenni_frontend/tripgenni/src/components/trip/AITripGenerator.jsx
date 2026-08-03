@@ -160,7 +160,7 @@ const DayCard = ({ day }) => {
             { icon: <FaSun className="text-amber-400" />,     label: 'Morning',   value: day.morning },
             { icon: <FaCloudSun className="text-orange-400" />, label: 'Afternoon', value: day.afternoon },
             { icon: <FaMoon className="text-indigo-400" />,   label: 'Evening',   value: day.evening },
-          ].map(({ icon, label, value }) => (
+          ].filter(({ value }) => value).map(({ icon, label, value }) => (
             <div key={label} className="flex gap-3">
               <div className="mt-0.5 w-5 shrink-0">{icon}</div>
               <div>
@@ -169,6 +169,19 @@ const DayCard = ({ day }) => {
               </div>
             </div>
           ))}
+
+          {(!day.morning && !day.afternoon && !day.evening && Array.isArray(day.activities)) && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-gray-500">Activities</p>
+              {day.activities.map((activity, idx) => (
+                <p key={idx} className="text-sm text-gray-700">
+                  {typeof activity === 'string'
+                    ? activity
+                    : `${activity.name || 'Activity'}${activity.location ? ` · ${activity.location}` : ''}${activity.time ? ` · ${activity.time}` : ''}`}
+                </p>
+              ))}
+            </div>
+          )}
 
           {/* Meals */}
           {day.meals && (

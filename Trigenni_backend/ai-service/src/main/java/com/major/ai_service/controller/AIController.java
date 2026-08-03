@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/ai")
+@CrossOrigin(originPatterns = {"http://localhost:*", "http://127.0.0.1:*"}, allowCredentials = "true")
 public class AIController {
 
     private final AIService aiService;
@@ -22,8 +23,8 @@ public class AIController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/health")  // Full path: /api/ai/health
+    @GetMapping("/health")
     public ResponseEntity<String> health() {
-        return ResponseEntity.ok("AI Service is running with Gemini");
+        return ResponseEntity.ok("AI Service is running with Ollama");
     }
 }

@@ -289,31 +289,59 @@ public class TripService {
                 for (Map<String, Object> dayMap : response.getDailyItinerary()) {
                     ItineraryDay day = new ItineraryDay();
                     day.setTripId(savedTrip.getId());
-                    day.setDayNumber((Integer) dayMap.get("day"));
+                    Object dayNumber = dayMap.get("day");
+                    day.setDayNumber(dayNumber != null ? Integer.parseInt(dayNumber.toString()) : 1);
                     day.setTitle((String) dayMap.get("title"));
-                    day.setDescription((String) dayMap.get("description"));
-                    day.setEstimatedCost(Double.parseDouble(dayMap.get("estimatedCost").toString()));
+                    Object description = dayMap.get("description");
+                    if (description == null) {
+                        description = dayMap.get("morning");
+                    }
+                    day.setDescription(description != null ? description.toString() : null);
+                    Object estimatedCost = dayMap.get("estimatedCost");
+                    day.setEstimatedCost(estimatedCost != null ? Double.parseDouble(estimatedCost.toString()) : 0.0);
                     day = dayRepo.save(day);
 
-                    List<Map<String, Object>> activities = (List<Map<String, Object>>) dayMap.get("activities");
-                    if (activities != null) {
-                        for (Map<String, Object> actMap : activities) {
+                    Object activitiesObj = dayMap.get("activities");
+                    if (activitiesObj instanceof List<?> activities) {
+                        for (Object activityItem : activities) {
                             Activity act = new Activity();
                             act.setItineraryDayId(day.getId());
-                            act.setActivityName((String) actMap.get("name"));
-                            act.setLocation((String) actMap.get("location"));
-                            if (actMap.get("time") != null) {
-                                act.setTime(LocalTime.parse(actMap.get("time").toString()));
+
+                            if (activityItem instanceof Map<?, ?> actMap) {
+                                Object name = actMap.get("name");
+                                Object location = actMap.get("location");
+                                Object time = actMap.get("time");
+                                Object cost = actMap.get("cost");
+                                Object category = actMap.get("category");
+
+                                act.setActivityName(name != null ? name.toString() : "Activity");
+                                act.setLocation(location != null ? location.toString() : savedTrip.getDestination());
+                                if (time != null && !time.toString().isBlank()) {
+                                    try {
+                                        act.setTime(LocalTime.parse(time.toString()));
+                                    } catch (Exception ignored) {
+                                        act.setTime(LocalTime.of(9, 0));
+                                    }
+                                }
+                                act.setCost(cost != null ? Double.parseDouble(cost.toString()) : 0.0);
+                                act.setCategory(category != null ? category.toString() : "general");
+                            } else if (activityItem != null) {
+                                act.setActivityName(activityItem.toString());
+                                act.setLocation(savedTrip.getDestination());
+                                act.setTime(LocalTime.of(9, 0));
+                                act.setCost(0.0);
+                                act.setCategory("general");
+                            } else {
+                                continue;
                             }
-                            act.setCost(Double.parseDouble(actMap.get("cost").toString()));
-                            act.setCategory((String) actMap.get("category"));
+
                             activityRepo.save(act);
                         }
                     }
                 }
 
                 Double estimatedBudget = response.getEstimatedBudget();
-                if (estimatedBudget != null) {
+                if (estimatedBudget != null && estimatedBudget > 0) {
                     TripExpense exp = new TripExpense();
                     exp.setTripId(savedTrip.getId());
                     exp.setCategory("AI_ESTIMATE");
